@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # actions/checkout@v4
 
       - name: Check AGENTS.md links
-        uses: secretkeylabs/github-actions/check-agents@main
+        run: node .github/scripts/check-agents-links.mjs
 
       - uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e #v4.3.0
         with:
@@ -55,9 +55,14 @@ jobs:
           PR_NUMBER: ${{ github.event.number }}
 
       - name: Add package pre-release info
-        uses: secretkeylabs/github-actions/add-package-pre-release-info-to-pr@main
-        with:
-          package-name: '@sats-connect/core'
-          version: ${{ steps.publish-version.outputs.PUBLISH_VERSION }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          pr-number: ${{ github.event.pull_request.number }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PUBLISH_VERSION: ${{ steps.publish-version.outputs.PUBLISH_VERSION }}
+        run: |
+          BODY=$(printf '### Package pre-release info\n\n`npm install @sats-connect/core@%s -E`\n\n`bun install @sats-connect/core@%s -E`\n' "$PUBLISH_VERSION" "$PUBLISH_VERSION")
+          if gh pr view "$PR_NUMBER" --json comments --jq '.comments[].body' | grep -Fq "@sats-connect/core@$PUBLISH_VERSION"; then
+            echo "Pre-release info already present."
+          else
+            gh pr comment "$PR_NUMBER" --body "$BODY"
+          fi

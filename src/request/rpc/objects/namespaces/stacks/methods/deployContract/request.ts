@@ -14,11 +14,6 @@ export const stacksDeployContractParamsSchema = v.object({
   clarityCode: v.string(),
 
   /**
-   * The version of the Clarity contract.
-   */
-  clarityVersion: v.optional(v.number()),
-
-  /**
    * The post conditions to apply to the contract call.
    */
   postConditions: v.optional(v.array(v.string())),

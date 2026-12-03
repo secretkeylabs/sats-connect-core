@@ -62,7 +62,7 @@ This table provides a comprehensive comparison between the SIP-030 specification
 | ------------------- | ------------ | --------------------------------------------------------- | -------------------------------- | ------------------- |
 | `name`              | ✅ `string`  | ✅ `string()`                                             | ✅ `string`                      | All match           |
 | `clarityCode`       | ✅ `string`  | ✅ `string()`                                             | ✅ `string`                      | All match           |
-| `clarityVersion`    | ✅ `number?` | ✅ `optional(number())`                                   | ✅ `number \| string?`           | All match           |
+| `clarityVersion`    | ✅ `number?` | ❌ `removed`                                              | ✅ `number \| string?`           | Deprecated in ours  |
 | `postConditions`    | ❌           | ✅ `optional(array(string()))`                            | ✅ `(string \| PostCondition)[]` | Both extra          |
 | `postConditionMode` | ❌           | ✅ `optional(union([literal('allow'), literal('deny')]))` | ✅ `PostConditionModeName`       | Both extra          |
 | `address`           | ❌           | ❌                                                        | ✅ `AddressString?`              | StacksConnect extra |
@@ -70,6 +70,11 @@ This table provides a comprehensive comparison between the SIP-030 specification
 | `fee`               | ❌           | ❌                                                        | ✅ `Integer?`                    | StacksConnect extra |
 | `nonce`             | ❌           | ❌                                                        | ✅ `Integer?`                    | StacksConnect extra |
 | `sponsored`         | ❌           | ❌                                                        | ✅ `boolean?`                    | StacksConnect extra |
+
+`clarityVersion` is accepted for backward compatibility but ignored, and it is no longer part of
+`StacksDeployContractParams`. Valibot object schemas strip unknown entries, so a request that still
+sends the field is not rejected. Stacks epoch 4.1 requires wallets to build unversioned contract
+deploys, so the field has no effect.
 
 ### `stx_signTransaction`
 
